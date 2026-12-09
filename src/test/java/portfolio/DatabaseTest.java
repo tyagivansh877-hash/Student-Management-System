@@ -17,10 +17,14 @@ class DatabaseTest {
  assertEquals("Updated "+token,admin.search(token).getFirst().name());
  admin.course(token,3);
  long c=Long.parseLong(admin.courses().stream().filter(r->r[1].equals(token)).findFirst().orElseThrow()[0]);
+ admin.editCourse(c,token+" updated",4);
+ assertTrue(admin.courses().stream().anyMatch(row->row[0].equals(Long.toString(c))&&row[1].equals(token+" updated")&&row[2].equals("4")));
  admin.enroll(s.id(),c);admin.marks(s.id(),c,85);
  admin.attendance(s.id(),c,java.time.LocalDate.of(2026,1,1),true);
  var row=admin.report().stream().filter(r->r[0].equals(Long.toString(s.id()))).findFirst().orElseThrow();
  assertEquals(85,Double.parseDouble(row[3]));assertEquals(100,Double.parseDouble(row[4]));
+ admin.deleteCourse(c);
+ assertTrue(admin.report().stream().noneMatch(x->x[0].equals(Long.toString(s.id()))));
  }finally{admin.delete(s.id());}
  assertTrue(admin.search(token).isEmpty());
  }
