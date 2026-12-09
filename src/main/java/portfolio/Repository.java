@@ -29,6 +29,8 @@ public final class Repository implements StudentDao {
  public void save(Student s)throws SQLException{admin();if(s.id()==0)execute("INSERT INTO students(name,email) VALUES(?,?)",s.name(),s.email());else execute("UPDATE students SET name=?,email=? WHERE id=?",s.name(),s.email(),s.id());}
  public void delete(long id)throws SQLException{admin();execute("DELETE FROM students WHERE id=?",id);}
  public void course(String title,int credits)throws SQLException{admin();if(title.isBlank()||credits<1||credits>10)throw new IllegalArgumentException("Invalid course");execute("INSERT INTO courses(title,credits) VALUES(?,?)",title,credits);}
+ public void editCourse(long id,String title,int credits)throws SQLException{admin();if(id<=0||title.isBlank()||title.length()>120||credits<1||credits>10)throw new IllegalArgumentException("Invalid course");execute("UPDATE courses SET title=?,credits=? WHERE id=?",title,credits,id);}
+ public void deleteCourse(long id)throws SQLException{admin();execute("DELETE FROM courses WHERE id=?",id);}
  public void enroll(long student,long course)throws SQLException{admin();execute("INSERT INTO enrollments(student_id,course_id) VALUES(?,?)",student,course);}
  public void marks(long student,long course,double marks)throws SQLException{admin();if(!Double.isFinite(marks)||marks<0||marks>100)throw new IllegalArgumentException("Marks must be 0-100");execute("UPDATE enrollments SET marks=? WHERE student_id=? AND course_id=?",marks,student,course);}
  public void attendance(long student,long course,java.time.LocalDate date,boolean present)throws SQLException{admin();execute("INSERT INTO attendance VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE present=?",student,course,date,present,present);}
